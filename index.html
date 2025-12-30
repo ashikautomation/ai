@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factory Manager</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Factory<span class="highlight">OS</span></h2>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active" data-view="dashboard" onclick="switchView('dashboard')">
+                        <span class="icon">📊</span> Dashboard
+                    </li>
+                    <li data-view="employees" onclick="switchView('employees')">
+                        <span class="icon">👷</span> Employees
+                    </li>
+                    <li data-view="income" onclick="switchView('income')">
+                        <span class="icon">💰</span> Income
+                    </li>
+                    <li data-view="salaries" onclick="switchView('salaries')">
+                        <span class="icon">👥</span> Salaries
+                    </li>
+                    <li data-view="expenses" onclick="switchView('expenses')">
+                        <span class="icon">💸</span> Expenses
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view active">
+                <header>
+                    <h1>Dashboard</h1>
+                    <p class="date-display" id="currentDate">Mon, 30 Dec 2025</p>
+                </header>
+
+                <div class="kpi-grid">
+                    <div class="card kpi-card">
+                        <h3>Total Income</h3>
+                        <p class="amount" id="kpiIncome">$0.00</p>
+                    </div>
+                    <div class="card kpi-card">
+                        <h3>Total Expenses</h3>
+                        <p class="amount" id="kpiExpenses">$0.00</p>
+                    </div>
+                    <div class="card kpi-card highlight">
+                        <h3>Net Profit</h3>
+                        <p class="amount" id="kpiProfit">$0.00</p>
+                    </div>
+                </div>
+
+                <div class="header-actions" style="margin-bottom: 1rem; justify-content: flex-end;">
+                    <button onclick="window.print()" class="btn-secondary">
+                        🖨️ Print Report
+                    </button>
+                </div>
+
+                <div class="charts-container">
+                    <div class="card chart-card">
+                        <h3>Financial Overview</h3>
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Employees View (NEW) -->
+            <section id="employees" class="view hidden">
+                <header>
+                    <h1>Employee Profiles</h1>
+                </header>
+                <div class="card form-card">
+                    <h3>Add Employee</h3>
+                    <form id="employeeForm">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="empName" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Designation</label>
+                            <input type="text" id="empRole" placeholder="e.g. Machine Operator" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Create Profile</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Employee Directory</h3>
+                    <ul id="employeeList" class="data-list"></ul>
+                </div>
+
+                <!-- Hidden Detail View for Profile -->
+                <div id="employeeProfileDetail" class="hidden" style="margin-top: 2rem;">
+                    <div class="employee-header">
+                        <div>
+                            <h2 id="profileName">John Doe</h2>
+                            <p id="profileRole" style="color: var(--text-muted)">Machine Operator</p>
+                        </div>
+                        <div class="employee-stats">
+                            <div class="stat-item">
+                                <h4>Total Earned</h4>
+                                <p id="profileEarned">$0.00</p>
+                            </div>
+                            <div class="stat-item">
+                                <h4>Total Deducted</h4>
+                                <p id="profileDeducted" style="color: var(--danger)">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                    <h3>Payment History</h3>
+                    <ul id="profileHistoryList" class="data-list"></ul>
+                    <button onclick="closeProfile()" class="btn-secondary" style="margin-top: 1rem;">Back to
+                        Directory</button>
+                </div>
+            </section>
+
+            <!-- Income View -->
+            <section id="income" class="view hidden">
+                <header>
+                    <h1>Record Income</h1>
+                </header>
+                <div class="card form-card">
+                    <form id="incomeForm">
+                        <input type="hidden" id="incId"> <!-- For updates -->
+                        <div class="form-group">
+                            <label>Source / Client</label>
+                            <input type="text" id="incSource" placeholder="e.g. Order #442" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Amount ($)</label>
+                            <input type="number" id="incAmount" placeholder="0.00" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="incDate" required>
+                        </div>
+                        <button type="submit" id="incSubmitBtn" class="btn-primary">Add Income</button>
+                        <button type="button" id="incCancelBtn" class="btn-secondary hidden"
+                            onclick="resetForm('income')">Cancel</button>
+                    </form>
+                </div>
+                <div class="recent-list">
+                    <h3>Recent Income Entries</h3>
+                    <ul id="incomeList" class="data-list"></ul>
+                </div>
+            </section>
+
+            <!-- Salaries View -->
+            <section id="salaries" class="view hidden">
+                <header>
+                    <h1>Record Salaries</h1>
+                </header>
+                <div class="card form-card">
+                    <div class="alert-info">
+                        <small>ℹ️ Salary entries need an Employee Profile.</small>
+                    </div>
+                    <form id="salaryForm">
+                        <div class="form-group">
+                            <label>Select Employee</label>
+                            <select id="salEmployee" required>
+                                <option value="">-- Choose Employee --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Gross Salary ($)</label>
+                            <input type="number" id="salAmount" placeholder="0.00" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Deduction / Advance ($)</label>
+                            <input type="number" id="salDeduction" placeholder="0.00" min="0" step="0.01" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Date</label>
+                            <input type="date" id="salDate" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Pay Salary</button>
+                    </form>
+                </div>
+                <div class="recent-list">
+                    <h3>Salary History</h3>
+                    <ul id="salaryList" class="data-list"></ul>
+                </div>
+            </section>
+
+            <!-- Expenses View -->
+            <section id="expenses" class="view hidden">
+                <header>
+                    <h1>Expenses & Overheads</h1>
+                </header>
+                <div class="card form-card">
+                    <form id="expenseForm">
+                        <input type="hidden" id="expId">
+                        <div class="form-group">
+                            <label>Expense Description</label>
+                            <input type="text" id="expDesc" placeholder="e.g. Electricity Bill" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Amount ($)</label>
+                            <input type="number" id="expAmount" placeholder="0.00" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="expDate" required>
+                        </div>
+                        <button type="submit" id="expSubmitBtn" class="btn-primary">Add Expense</button>
+                        <button type="button" id="expCancelBtn" class="btn-secondary hidden"
+                            onclick="resetForm('expense')">Cancel</button>
+                    </form>
+                </div>
+                <div class="table-container card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th class="text-right">Amount</th>
+                                <th class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expensesTableBody">
+                            <!-- Rows go here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="main.js"></script>
+</body>
+
+</html>
